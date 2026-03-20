@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Glavna tamna pozadina aplikacije i vidžeta -->
+    <color name="app_background_color">#121212</color>
+
+    <!-- Zlatna boja za selektovani tim -->
+    <color name="selected_team_gold">#FFA000</color>
+
+    <!-- (Opciono) Možeš dodati i druge boje koje koristiš -->
+    <color name="app_red_accent">#DC052D</color>
+</resources>
