@@ -1,4 +1,4 @@
-package com.example.kickoff_widget
+package com.filip.kickoffwidget
 
 import io.flutter.embedding.android.FlutterActivity
 

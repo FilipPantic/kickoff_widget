@@ -1,6 +1,6 @@
 {
-    "name": "kickoff_widget",
-    "short_name": "kickoff_widget",
+    "name": "kickoffwidget",
+    "short_name": "kickoffwidget",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

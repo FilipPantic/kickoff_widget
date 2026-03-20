@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.kickoff_widget"
+    namespace = "com.filip.kickoffwidget"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -64,4 +64,11 @@ android {
 
 flutter {
     source = "../.."
+}
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "androidx.work") {
+            useVersion("2.8.1")
+        }
+    }
 }

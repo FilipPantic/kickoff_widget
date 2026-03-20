@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
-import 'dart:io';
+//import 'dart:io';
 
 import '../widgets/loading_skeleton.dart';
-import 'package:home_widget/home_widget.dart';
-import 'package:path_provider/path_provider.dart';
+//import 'package:home_widget/home_widget.dart';
+//import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +18,7 @@ import 'team_selection_page.dart';
 import 'about_page.dart';
 import 'competition_details_page.dart';
 import 'stadium_details_page.dart';
+import '../services/widget_service.dart';
 
 const String androidWidgetName = 'WidgetProvider';
 
@@ -110,7 +111,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _fetchNextMatch() async {
+  /*Future<void> _fetchNextMatch() async {
     if (mounted) setState(() => _errorMessage = null);
 
     if (_selectedTeamId == null) {
@@ -130,7 +131,7 @@ class _HomePageState extends State<HomePage> {
         final data = jsonDecode(response.body);
         if (data['events'] != null && data['events'].isNotEmpty) {
           final nextMatch = data['events'][0];
-          await _updateWidgetData(nextMatch);
+          await updateWidgetData(nextMatch);
 
           final homeId = nextMatch['idHomeTeam'];
           final awayId = nextMatch['idAwayTeam'];
@@ -179,6 +180,105 @@ class _HomePageState extends State<HomePage> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }*/
+  Future<void> _fetchNextMatch() async {
+    if (!mounted) return;
+    
+    setState(() {
+      _errorMessage = null;
+      _isLoading = true;
+    });
+
+    if (_selectedTeamId == null) {
+      if (mounted) {
+        setState(() {
+          _homeTeamName = "No team selected.";
+          _isLoading = false;
+        });
+      }
+      return;
+    }
+
+    // Koristimo tvoj API ključ koji si imao u kodu (zameni sa pravim ako nije "123")
+    const apiKey = "123"; 
+    final url = Uri.parse('https://www.thesportsdb.com/api/v1/json/$apiKey/eventsnext.php?id=$_selectedTeamId');
+
+    try {
+      // 1. PRVO AŽURIRAMO VIDŽET (Pozivamo logiku iz servisa)
+      // Ovo će u pozadini skinuti slike i poslati podatke Kotlinu
+      await updateWidgetDataLogic();
+
+      // 2. POVLAČIMO PODATKE ZA UI APLIKACIJE
+      final response = await http.get(url).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        
+        if (data['events'] != null && data['events'].isNotEmpty) {
+          final nextMatch = data['events'][0];
+          
+          final homeId = nextMatch['idHomeTeam'];
+          final awayId = nextMatch['idAwayTeam'];
+
+          // Paralelno povlačimo formu timova (W-D-L)
+          final forms = await Future.wait([
+            _fetchTeamForm(homeId), 
+            _fetchTeamForm(awayId)
+          ]);
+
+          final matchTimeUtc = DateTime.parse('${nextMatch['dateEvent']} ${nextMatch['strTime']}Z');
+          final localTime = matchTimeUtc.toLocal();
+
+          if (mounted) {
+            setState(() {
+              _hasUpcomingMatch = true;
+              _homeTeamName = nextMatch['strHomeTeam'];
+              _awayTeamName = nextMatch['strAwayTeam'];
+              _homeTeamId = homeId;
+              _awayTeamId = awayId;
+              _homeTeamBadgeUrl = nextMatch['strHomeTeamBadge'];
+              _awayTeamBadgeUrl = nextMatch['strAwayTeamBadge'];
+              _competitionName = nextMatch['strLeague'];
+              _nextMatchLeagueId = nextMatch['idLeague'];
+              _venueId = nextMatch['idVenue'] ?? "";
+              _homeTeamForm = forms[0];
+              _awayTeamForm = forms[1];
+
+              // Sređivanje naziva stadiona
+              final String venue = nextMatch['strVenue']?.toString() ?? "";
+              final String country = nextMatch['strCountry']?.toString() ?? "";
+              _stadiumName = [venue, country].where((s) => s.isNotEmpty).join(', ');
+
+              // Formatiranje vremena za prikaz na ekranu
+              _matchTimeDisplay = "Time: ${localTime.day}/${localTime.month}/${localTime.year} at ${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}";
+            });
+
+            // Pokretanje tajmera za odbrojavanje u aplikaciji
+            _startTimer(matchTimeUtc);
+          }
+        } else {
+          // Ako nema zakazanih utakmica (kraj sezone itd.)
+          if (mounted) {
+            setState(() {
+              _hasUpcomingMatch = false;
+            });
+          }
+        }
+      } else {
+        throw Exception('Server returned an error: ${response.statusCode}');
+      }
+    } catch (e) {
+      debugPrint("Greška u _fetchNextMatch: $e");
+      if (mounted) {
+        setState(() {
+          _errorMessage = "Greška sa konekcijom.\nProverite internet i pokušajte ponovo.";
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Future<List<String>> _fetchTeamForm(String teamId) async {
@@ -218,7 +318,7 @@ class _HomePageState extends State<HomePage> {
     return [];
   }
 
-  Future<void> _updateWidgetData(Map<String, dynamic> matchData) async {
+  /*Future<void> _updateWidgetData(Map<String, dynamic> matchData) async {
     try {
       final homeBadgeUrl = matchData['strHomeTeamBadge'] as String?;
       final awayBadgeUrl = matchData['strAwayTeamBadge'] as String?;
@@ -260,7 +360,7 @@ class _HomePageState extends State<HomePage> {
       debugPrint("Error downloading image: $e");
     }
     return null;
-  }
+  } */
 
   void _startTimer(DateTime matchTimeUtc) {
     _timer?.cancel();

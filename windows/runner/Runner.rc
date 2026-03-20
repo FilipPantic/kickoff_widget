@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "kickoff_widget" "\0"
+            VALUE "CompanyName", "com.filip" "\0"
+            VALUE "FileDescription", "kickoffwidget" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "kickoff_widget" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "kickoff_widget.exe" "\0"
-            VALUE "ProductName", "kickoff_widget" "\0"
+            VALUE "InternalName", "kickoffwidget" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025 com.filip. All rights reserved." "\0"
+            VALUE "OriginalFilename", "kickoffwidget.exe" "\0"
+            VALUE "ProductName", "kickoffwidget" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

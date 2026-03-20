@@ -2,9 +2,28 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'screens/home_page.dart'; 
+import 'services/widget_service.dart';
+import 'package:workmanager/workmanager.dart';
+
+@pragma('vm:entry-point') // Obavezno za Workmanager
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    await updateWidgetDataLogic(); // Pozovi logiku za osvežavanje
+    return Future.value(true);
+  });
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  Workmanager().initialize(callbackDispatcher);
+  
+  // Registrujemo periodični zadatak (na svakih 15-30 minuta)
+  Workmanager().registerPeriodicTask(
+    "1", 
+    "fetchMatchUpdateTask",
+    frequency: const Duration(minutes: 15),
+    constraints: Constraints(networkType: NetworkType.connected),
+  );
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
